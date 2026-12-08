@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soal Selidik Keperluan Latihan Staf IBS</title>
+<style>
+:root{--g:#1e5b4f;--gd:#143f36;--g2:#e6f1ee;--b:#d9dedc;--m:#6a7673;--r:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:#1d2523;background:#f6f8f7}
+header{background:var(--gd);color:#fff;padding:16px;border-bottom:3px solid #d4af37}header h1{margin:0;font-size:19px}
+main{max-width:680px;margin:0 auto;padding:12px}
+.box{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13.5px;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:6px;font:inherit;font-size:16px;background:#fff}
+textarea{min-height:90px}
+label.ck{display:flex;gap:10px;margin:0;padding:7px 0;font-size:15px}.ck input{width:20px;height:20px;flex:none}
+button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:var(--g);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:var(--g2);color:var(--g)}button:disabled{opacity:.5}
+#e{color:var(--r);margin:8px 0;white-space:pre-wrap}.n{color:var(--m);font-size:13px}
+</style>
+</head>
+<body>
+<header><h1 id="t">Soal Selidik Keperluan Latihan Staf</h1><small>Institut Biosains, Universiti Putra Malaysia</small></header>
+<main><div id="app"></div><div id="e" role="alert"></div></main>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyZwd581xnOCcen34LjVTYookZaF-dvwQofFd3H3odySH0aY4ir59cF-P6vRPs_02of/exec";
+const now = new Date();
+const p = location.pathname.split('/')[2] || new URLSearchParams(location.search).get('tahun');
+const TAHUN = /^\d{4}$/.test(p) ? p : String(now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0));
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SESI = '', EMEL = '';
+$('t').textContent += ' ' + TAHUN;
+async function api(o) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Ralat pelayan.');
+  return j.data;
+}
+async function jalan(btn, fn) {
+  $('e').textContent = ''; btn.disabled = true;
+  try { await fn(); } catch (er) { $('e').textContent = er.message; }
+  btn.disabled = false;
+}
+function mula() {
+  $('app').innerHTML = '<div class="box"><label for="em">Emel UPM</label><input type="email" id="em" placeholder="nama@upm.edu.my">' +
+    '<button id="bk">Hantar kod ke emel saya</button><div id="kw" hidden><label for="kod">Kod 6 digit</label>' +
+    '<input id="kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button id="bs">Sahkan kod</button>' +
+    '<div class="n">Semak peti masuk dan folder spam. Kod sah 10 minit.</div></div></div>';
+  $('bk').onclick = () => jalan($('bk'), async () => {
+    EMEL = $('em').value.trim();
+    await api({ action: 'tnaKod', tahun: TAHUN, emel: EMEL });
+    $('kw').hidden = false; $('kod').focus();
+  });
+  $('bs').onclick = () => jalan($('bs'), async () => borang(await api({ action: 'tnaSah', tahun: TAHUN, emel: EMEL, kod: $('kod').value })));
+}
+function borang(d) {
+  SESI = d.sesi;
+  const a = d.sudah || d.profil || {}, s = d.sudah || {}, pilih = s.topik || [];
+  let kump = '';
+  const topik = d.topik.slice().sort((x, y) => x.kumpulan.localeCompare(y.kumpulan)).map(t => {
+    const h = t.kumpulan !== kump ? '<h3>' + esc(kump = t.kumpulan) + '</h3>' : '';
+    return h + '<label class="ck"><input type="checkbox" value="' + esc(t.topik) + '"' + (pilih.includes(t.topik) ? ' checked' : '') + '>' + esc(t.topik) + '</label>';
+  }).join('');
+  $('app').innerHTML = '<div class="box"><div class="n">' + esc(d.emel) + (d.tarikhTutup ? '. Tarikh tutup: ' + esc(d.tarikhTutup.split('-').reverse().join('/')) : '') +
+    (d.sudah ? '. Anda sudah menjawab dan boleh mengemas kininya.' : '') + '</div>' +
+    '<label for="no">No. Staf</label><input id="no" value="' + esc(a.noStaf) + '"><button class="s" id="bc">Semak No. Staf</button>' +
+    '<label for="nm">Nama staf</label><input id="nm" value="' + esc(a.nama) + '">' +
+    '<label for="lab">Lab/Unit</label><select id="lab"><option value="">Pilih Lab/Unit</option>' +
+    d.lab.map(l => '<option' + (l === a.lab ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select></div>' +
+    '<div class="box"><b>Tandakan topik latihan yang anda perlukan</b>' + topik + '</div>' +
+    '<div class="box"><label for="ln">Cadangan lain</label><textarea id="ln" maxlength="1500">' + esc(s.cadanganLain) + '</textarea>' +
+    '<label for="pn">Kursus yang dicadangkan oleh Penyelia</label><textarea id="pn" maxlength="1500">' + esc(s.kursusPenyelia) + '</textarea></div>' +
+    '<button id="bh">Hantar jawapan</button>';
+  $('bc').onclick = () => jalan($('bc'), async () => {
+    const x = await api({ action: 'tnaCari', sesi: SESI, noStaf: $('no').value });
+    if (!x) throw new Error('No. Staf tidak dijumpai. Isi nama dan Lab/Unit sendiri.');
+    $('nm').value = x.nama; $('lab').value = x.lab;
+  });
+  $('bh').onclick = () => jalan($('bh'), async () => {
+    const r = await api({ action: 'tnaHantar', sesi: SESI, tahun: TAHUN, data: {
+      noStaf: $('no').value, nama: $('nm').value, lab: $('lab').value,
+      topik: [...document.querySelectorAll('.ck input:checked')].map(i => i.value),
+      cadanganLain: $('ln').value, kursusPenyelia: $('pn').value } });
+    $('app').innerHTML = '<div class="box">' + (r.kemaskini ? 'Jawapan anda telah dikemas kini.' : 'Terima kasih. Jawapan anda telah direkod.') + '</div>';
+    scrollTo(0, 0);
+  });
+}
+mula();
+</script>
+</body>
+</html>
