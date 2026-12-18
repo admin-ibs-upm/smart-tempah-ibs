@@ -71,21 +71,6 @@ details.mn{position:relative}details.mn summary{list-style:none;cursor:pointer;w
 .item.cdt{display:flex;gap:12px;align-items:flex-start}.item.cdt .pr-d{flex:0 0 58px}.item.cdt .cdm{flex:1;min-width:0}
 /* ===== Tetingkap dialog / Sahkan Pulang ===== */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:grid;place-items:center;padding:14px}.mb{max-width:420px;width:100%;max-height:90vh;overflow:auto}
-/* ===== Kad log masuk PIC / Admin ===== */
-.lgc{max-width:430px;margin:24px auto;padding:30px 30px 26px;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.12)}
-.lgh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.lgi{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px;flex:0 0 38px}
-.lgh h2{margin:0;font-size:26px;color:var(--ac);letter-spacing:-.02em}
-#gbtn{display:flex;justify-content:center;margin:22px 0 4px}
-.lgn{font-size:12px;color:var(--mut);text-align:center;margin-top:22px;line-height:1.6}
-.pull{z-index:2}
-.phd{align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.phd b{color:var(--ink)}
-/* ===== Pembetulan header PIC / Admin ===== */
-.pull{z-index:5}
-#app>.row:first-child{align-items:center;background:#fff;color:#26234f;border:1px solid #e6e3f3;border-radius:14px;padding:12px 16px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-#app>.row:first-child b{color:#26234f}
-#app>.row:first-child .mut{color:#6b6a8a}
 </style></head><body>
 <div class="top"><div class="w bar"><div class="brand"><div class="logo">🎓</div><div><b>Smart Tempah IBS</b><small>Institut Biosains, UPM</small></div></div><div id="nav"></div><button id="gear" title="Tema warna">⚙️</button></div><div id="thm"></div></div>
 <div class="hero"><div class="w"><h1>Portal Tempahan Institut Biosains</h1><p>Tempah bilik, makanan, peralatan ICT dan persidangan video dengan mudah, cepat dan telus.</p><button class="btn" data-go="room">🏢 Tempah Bilik</button><button class="btn g" data-go="prog">🎁 Tempah Pakej</button><button class="btn g" data-go="cal">📅 Lihat Kalendar</button><a class="btn g" href="https://docs.google.com/forms/d/18uTWZLaq2U1vwMluwd3g4ejy6yYtf48dWYuVAjRXXfQ/viewform" target="_blank" rel="noopener">📝 Borang Aduan</a></div></div>
@@ -110,7 +95,7 @@ window.__run = function runner(ok, fail) {
     });
   }});
 };
-if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister() }) }).catch(function(){});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script>
 (function(){
@@ -186,6 +171,7 @@ if(own&&e=='Selesai'&&b.t=='room'&&!b.rate)a+='<button class="btn s" data-a="rat
 if(mode=='pic'&&can){a+='<button class="btn s" data-a="cetak" data-id="'+b.id+'" title="Cetak / simpan PDF">🖨️</button>';
 if(b.st=='Menunggu')a+='<button class="btn k" data-a="lulus" data-id="'+b.id+'">Lulus</button><button class="btn r" data-a="tolak" data-id="'+b.id+'">Tolak</button>';
 if(b.st=='Diluluskan')a+='<button class="btn r" data-a="batal" data-id="'+b.id+'">Batal</button>';
+if(b.st=='Diluluskan'&&e=='Diluluskan'&&PIC[me][0]=='Admin')a+='<button class="btn s" data-a="pindaadm" data-id="'+b.id+'">✏️ Pinda (Admin)</button>';
 if(b.t=='ict'&&b.st=='Diluluskan'&&!b.ret)a+='<button class="btn s" data-a="ret" data-id="'+b.id+'">Sahkan pulang</button>';
 if(b.t=='video'&&b.st=='Diluluskan')a+='<button class="btn s" data-a="url" data-id="'+b.id+'">URL Zoom</button>'}
 return a?'<div class="acts">'+a+'</div>':''}
@@ -230,6 +216,7 @@ D.push(b);sv(b,'Permohonan anda telah dihantar kepada PIC dan sedang menunggu ke
 render(true);const m2=$('#m'+t);if(m2){m2.className='msg ok';m2.textContent='Permohonan berjaya dihantar. Emel makluman akan dihantar. Semak status di tab Semak.'}}
 function act(a,id){const b=D.find(x=>x.id==id);if(!b)return;
 if(a=='cetak')return cetakKad(b);
+if(a=='pindaadm')return pindaAdm(b);
 if(a=='pinda'){if(b.st!='Menunggu')return alert('Hanya permohonan yang belum diluluskan boleh dipinda.');ed=id;view=b.t;pm=b.t=='food';pg={};render();scrollTo(0,0);return}
 if(a=='lulus'){if(b.t=='room'&&blk(b.bilik,b.d1,b.d2))return alert('Bilik disekat pada tarikh ini.');if(b.t=='room'&&D.find(x=>x!=b&&x.t=='room'&&x.st=='Diluluskan'&&x.bilik==b.bilik&&ov(x,b)))return alert('Bertindih dengan tempahan sedia ada.');b.st='Diluluskan';sv(b,'Permohonan telah diluluskan. Emel makluman dihantar kepada pemohon.');render(true);return}
 if(a=='tolak'||a=='batal'){pkAsk({t:a=='tolak'?'Sebab penolakan':'Sebab pembatalan',l:'Nyatakan sebab',req:1,ok:r=>{b.st=a=='tolak'?'Ditolak':'Dibatalkan';b.why=r;sv(b,a=='tolak'?'Permohonan telah ditolak. Pemohon dimaklumkan melalui emel.':'Tempahan telah dibatalkan. Emel makluman dihantar.');render(true)}});return}
@@ -237,6 +224,38 @@ if(a=='ret'){retModal(b);return}
 if(a=='url'){pkAsk({t:'URL Zoom rasmi',l:'Contoh: https:\/\/zoom.us\/j\/...',v:b.url||'',req:1,chk:u=>zoomOk(u)?'':'URL Zoom tidak sah. Gunakan pautan https:\/\/zoom.us\/...',ok:u=>{b.url=u;sv(b,'URL Zoom telah disimpan. Pemohon dimaklumkan melalui emel.');render(true)}});return}
 if(a=='rate'){pkRate(b);return}
 sv(b);render(true)}
+/* ===== PINDA TEMPAHAN DILULUSKAN (Admin sahaja; pelayan mengesahkan semula emel Admin melalui token Google) ===== */
+function pindaAdm(b){
+if(!(me&&PIC[me]&&PIC[me][0]=='Admin'))return alert('Hanya Admin boleh meminda tempahan yang telah diluluskan.');
+if(b.st!='Diluluskan'||eff(b)!='Diluluskan')return alert('Hanya tempahan berstatus Diluluskan yang belum tamat boleh dipinda.');
+const tsl=n=>{const l=TS.includes(b[n])?TS:TS.concat([b[n]]).sort();return'<select name="'+n+'">'+l.map(x=>'<option value="'+x+'" '+(x==b[n]?'selected':'')+'>'+ft(x)+'</option>').join('')+'</select>'};
+const ik=Object.keys(STOCK);
+let h='<h2 style="margin:0 0 4px">✏️ Pinda tempahan diluluskan</h2><div class="mut">'+esc(b.nama)+' · '+esc(b.emel)+'</div><div class="mut">Pemohon dan PIC akan dimaklumkan melalui emel.</div>';
+if(b.t=='room')h+='<label>Bilik *</label><select name="bilik">'+opts(Object.keys(ROOMS).concat(ROOMS[b.bilik]?[]:[b.bilik]),b.bilik)+'</select>';
+if(b.t=='food')h+='<label>Lokasi hidangan *</label><input name="bilik" value="'+esc(b.bilik)+'"><label>Jenis hidangan &amp; pax</label><div class="g3">'+['Sarapan pagi','Makanan tengahari','Minum petang'].map((x,i)=>'<div><label style="margin:0"><input type="checkbox" name="mak" value="'+x+'" style="width:auto" '+((b.mak||[]).includes(x)?'checked':'')+'> '+x+'</label><input name="pax'+i+'" type="number" min="0" value="'+((b.pax||[])[i]||0)+'"></div>').join('')+'</div><label>Butiran menu</label><input name="menu" value="'+esc(b.menu||'')+'">';
+if(b.t=='ict')h+='<label>Alat ICT (kuantiti)</label><div class="g3">'+ik.map(k=>'<div><span class="mut">'+esc(k)+' (maks '+STOCK[k]+')'+'</span><input name="q_'+esc(k)+'" type="number" min="0" max="'+STOCK[k]+'" value="'+((b.ict||{})[k]||0)+'"></div>').join('')+'</div>';
+if(b.t=='video')h+='<div class="g2" style="gap:10px"><div><label>Host *</label><input name="host" value="'+esc(b.host||'')+'"></div><div><label>Co-host</label><input name="coh" value="'+esc(b.coh||'')+'"></div></div>';
+h+='<div class="g2" style="gap:10px"><div><label>Tarikh mula *</label><input type="date" name="d1" value="'+esc(b.d1)+'"></div><div><label>Tarikh tamat *</label><input type="date" name="d2" value="'+esc(b.d2)+'"></div><div><label>Masa mula *</label>'+tsl('m1')+'</div><div><label>Masa tamat *</label>'+tsl('m2')+'</div></div>';
+h+='<label>Tujuan *</label><textarea name="tujuan">'+esc(b.tujuan||'')+'</textarea><label>Sebab pindaan (dimaklumkan kepada pemohon)</label><textarea name="alasan" maxlength="300" placeholder="Contoh: Bilik ditukar kerana penyelenggaraan"></textarea><div id="pkae"></div><div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn s" id="pkac">Batal</button><button type="button" class="btn" id="pkao">Simpan pindaan</button></div>';
+const m=pkDlg(h),g=n=>m.querySelector('[name="'+n+'"]'),er=s=>{const e=m.querySelector('#pkae');e.className='msg';e.textContent=s};
+m.querySelector('#pkac').onclick=()=>m.remove();
+m.querySelector('#pkao').onclick=()=>{
+const nb=Object.assign({},b,{d1:g('d1').value,d2:g('d2').value,m1:g('m1').value,m2:g('m2').value,tujuan:g('tujuan').value.trim()});
+if(!nb.d1||!nb.d2)return er('Tarikh mula dan tamat wajib diisi.');
+if(!nb.tujuan)return er('Tujuan wajib diisi.');
+if(nb.d2<nb.d1)return er('Tarikh tamat mesti selepas tarikh mula.');
+if(nb.d1==nb.d2&&nb.m2<=nb.m1)return er('Masa tamat mesti selepas masa mula.');
+const lap=c=>'Bertindih dengan tempahan yang sudah diluluskan ('+c.nama+', '+fd(c.d1)+', '+ft(c.m1)+'–'+ft(c.m2)+').';
+if(b.t=='room'){nb.bilik=g('bilik').value;const k=blk(nb.bilik,nb.d1,nb.d2);if(k)return er('Bilik disekat oleh PIC: '+k.why);const c=D.find(x=>x.id!=nb.id&&x.t=='room'&&x.st=='Diluluskan'&&x.bilik==nb.bilik&&ov(x,nb));if(c)return er(lap(c))}
+if(b.t=='food'){nb.bilik=g('bilik').value.trim();nb.mak=[...m.querySelectorAll('[name=mak]:checked')].map(x=>x.value);nb.pax=[0,1,2].map(i=>+g('pax'+i).value||0);nb.menu=g('menu').value.trim();if(!nb.bilik)return er('Nyatakan lokasi hidangan.');if(!nb.mak.length||nb.pax.every(x=>!x))return er('Pilih hidangan dan masukkan jumlah pax.')}
+if(b.t=='ict'){nb.ict={};ik.forEach(k=>{const q=+g('q_'+k).value;if(q>0)nb.ict[k]=q});if(!Object.keys(nb.ict).length)return er('Pilih sekurang-kurangnya satu alat ICT.');
+for(const k in nb.ict){if(!(k in STOCK))continue;const u=D.filter(x=>x.id!=nb.id&&x.t=='ict'&&x.st=='Diluluskan'&&x.ict&&x.ict[k]&&ov(x,nb)).reduce((s,x)=>s+x.ict[k],0);if(u+nb.ict[k]>STOCK[k])return er('Stok '+k+' tidak mencukupi (baki '+Math.max(0,STOCK[k]-u)+') pada tarikh tersebut.')}}
+if(b.t=='video'){nb.host=g('host').value.trim().toUpperCase();nb.coh=g('coh').value.trim();if(!nb.host)return er('Nyatakan host Zoom.');const c=D.find(x=>x.id!=nb.id&&x.t=='video'&&x.st=='Diluluskan'&&ov(x,nb));if(c)return er('Akaun Zoom sudah digunakan pada slot tersebut ('+c.nama+', '+ft(c.m1)+'–'+ft(c.m2)+').')}
+const nz=o=>JSON.stringify(o&&typeof o=='object'&&!Array.isArray(o)?Object.keys(o).sort().map(k=>[k,o[k]]):(o==null?'':o));
+if(['bilik','d1','d2','m1','m2','tujuan','ict','mak','pax','menu','host','coh'].every(c=>nz(nb[c])==nz(b[c])))return er('Tiada perubahan untuk disimpan.');
+const alasan=g('alasan').value.trim();m.remove();
+const i=D.indexOf(b);if(i>=0)D[i]=nb;
+sv(Object.assign({},nb,{alasan}),'Pindaan tempahan telah disimpan. Pemohon dan PIC dimaklumkan melalui emel.');render(true)}}
 /* ===== Cetak / PDF satu tempahan (PIC & Admin) ===== */
 function cetakKad(b){
 const r=[['Jenis',T[b.t].n],['Status',eff(b)],['Pemohon',b.nama],['Makmal / Unit / Pejabat',b.jab],['No. telefon',b.tel],['Emel',b.emel]];
@@ -360,12 +379,12 @@ const ent=bs.slice(0,4).map(b=>'<div class="ce" style="border-left:3px solid '+T
 c+='<div class="cc '+(free<=0?'full':bs.length?'has':'')+' '+(i==td?'today':'')+'" data-day="'+i+'"><b class="dn">'+d+'</b><div class="av">'+(free<=0?'PENUH':free+'/'+nr+' bilik')+'</div>'+ent+'<span class="cnt">'+badge+'</span></div>'}
 const ds=sel&&D.filter(b=>fl(b)&&b.d1<=sel&&e2(b)>=sel);
 return top+'<div class="cal2" style="margin-top:12px">'+c+'</div>'+(sel?'<h3>'+fd(sel)+'</h3>'+list(ds,'','Tiada tempahan.','cd'):'<p class="mut">Hijau/biru = ada tempahan · <b style="color:#b91c1c">Merah = semua bilik penuh/disekat</b> · Klik tarikh untuk butiran.</p>')+'</div>'}
-const login=()=>'<div class="card lgc"><div class="lgh"><div class="lgi">🔑</div><h2>Log Masuk</h2></div><div class="mut">Log masuk dengan akaun Google UPM anda.</div><div id="gbtn"></div><div class="lgn">Untuk PIC / Admin sahaja.<br>Emel mesti berdaftar dalam sistem.</div></div>';
+const login=()=>'<div class="card" style="max-width:420px;margin:auto"><h2>🛡️ Log masuk PIC / Admin</h2><p class="mut">Log masuk dengan akaun Google UPM anda.</p><div id="gbtn"></div></div>';
 function initG(){
-const el=document.getElementById('gbtn');
-if(!el)return;
-if(!window.google||!google.accounts){return setTimeout(initG,300)}
-google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{
+  const el=document.getElementById('gbtn');
+  if(!el)return;
+  if(!window.google||!google.accounts){return setTimeout(initG,300)}
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{
     const p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
     const em=(p.email||'').toLowerCase();
     if(!PIC[em]){alert('Emel ini tidak berdaftar sebagai PIC/Admin.');return}
@@ -480,13 +499,14 @@ function picRow(b){const e=eff(b),d=b.d1.split('-'),x2=b.d2.split('-'),multi=b.d
 if(b.st=='Menunggu')a='<button type="button" class="btn k sm" data-a="lulus" data-id="'+b.id+'">Lulus</button><button type="button" class="btn r sm" data-a="tolak" data-id="'+b.id+'">Tolak</button>';
 else if(b.t=='ict'&&b.st=='Diluluskan'&&!b.ret)a='<button type="button" class="btn sm" data-a="ret" data-id="'+b.id+'">Sahkan pulang</button>';
 else if(b.t=='video'&&b.st=='Diluluskan')a='<button type="button" class="btn s sm" data-a="url" data-id="'+b.id+'">'+(b.url?'Ubah URL Zoom':'Tambah URL Zoom')+'</button>';
-const menu='<details class="mn"><summary title="Lagi">⋯</summary><div class="mnl"><button type="button" data-a="cetak" data-id="'+b.id+'">🖨️ Cetak / PDF</button>'+(b.st=='Diluluskan'?'<button type="button" class="d" data-a="batal" data-id="'+b.id+'">🚫 Batalkan tempahan</button>':'')+'</div></details>';
+const admX=me&&PIC[me]&&PIC[me][0]=='Admin'&&b.st=='Diluluskan'&&e=='Diluluskan';
+const menu='<details class="mn"><summary title="Lagi">⋯</summary><div class="mnl"><button type="button" data-a="cetak" data-id="'+b.id+'">🖨️ Cetak / PDF</button>'+(admX?'<button type="button" data-a="pindaadm" data-id="'+b.id+'">✏️ Pinda tempahan (Admin)</button>':'')+(b.st=='Diluluskan'?'<button type="button" class="d" data-a="batal" data-id="'+b.id+'">🚫 Batalkan tempahan</button>':'')+'</div></details>';
 return'<div class="pr"><div class="pr-d"><b>'+(+d[2])+'</b><span>'+MS[+d[1]-1]+'</span><span class="yr">'+d[0]+'</span>'+(multi?'<em>s/d '+sdTxt+'</em>':'')+'</div><div class="pr-m"><div class="pr-t">'+T[b.t].i+' '+esc(b.t=='food'?T[b.t].n:(b.bilik||T[b.t].n))+' '+chip(b)+'</div><div class="pr-s">'+ft(b.m1)+' – '+ft(b.m2)+' · '+esc(b.nama)+' · '+esc(b.jab)+'</div>'+(b.t=='food'&&b.bilik?'<div class="pr-s">'+esc(b.bilik)+'</div>':'')+'<div class="pr-p">'+esc(b.tujuan)+'</div>'+pkBadge(b)+'<div class="pr-x">'+extra(b)+'</div></div><div class="pr-a">'+a+menu+'</div></div>'}
 const picList=(a,k)=>{if(!a.length)return'<p class="mut" style="text-align:center;padding:28px 0">Tiada rekod.</p>';const pages=Math.ceil(a.length/PS),p=Math.min(Math.max(pg[k]||1,1),pages);return a.slice((p-1)*PS,p*PS).map(picRow).join('')+pager(k,a.length,p)};
 function urus(ty){const q=(pf.q||'').trim().toLowerCase(),dsc=(x,y)=>y.d1.localeCompare(x.d1),[ptj,pbk]=(pf.t||'').split(':'),
 m0=D.filter(b=>ty.includes(b.t)&&(!ptj||b.t==ptj)&&(!pbk||b.bilik==pbk)&&(!q||(b.nama+' '+b.tujuan+' '+(b.bilik||'')+' '+(b.jab||'')).toLowerCase().includes(q)));
 const S=[['tunggu','Menunggu',m0.filter(b=>b.st=='Menunggu').sort(by),'Semak butiran, kemudian tekan <b>Lulus</b> atau <b>Tolak</b>.'],
-['lulus','Diluluskan',m0.filter(b=>b.st=='Diluluskan').sort(dsc),'Tempahan yang telah diluluskan. Gunakan <b>⋯</b> untuk cetak atau batalkan.'],
+['lulus','Diluluskan',m0.filter(b=>b.st=='Diluluskan').sort(dsc),'Tempahan yang telah diluluskan. Gunakan <b>⋯</b> untuk cetak, pinda (Admin sahaja) atau batalkan.'],
 ['pulang','Sahkan Pulang',m0.filter(b=>b.t=='ict'&&b.st=='Diluluskan'&&!b.ret).sort(by),'Tekan <b>Sahkan pulang</b> selepas alat ICT diterima semula.'],
 ['tolak','Ditolak / Dibatalkan',m0.filter(b=>['Ditolak','Dibatalkan'].includes(b.st)).sort(dsc),''],
 ['semua','Semua',m0.slice().sort(dsc),'']].filter(s=>s[0]!='pulang'||ty.includes('ict'));
@@ -496,7 +516,7 @@ return'<div class="card"><div class="ut">'+S.map(s=>'<button type="button" class
 '<div class="fr">'+sel+'<input id="fq" placeholder="Cari nama, tujuan, bilik atau unit" value="'+esc(pf.q)+'"><button type="button" class="btn s" data-a2="wkopen">⬇️ PDF Mingguan</button></div>'+(cur[3]?'<div class="hn">'+cur[3]+'</div>':'')+picList(cur[2],'u'+ut)+'</div>'}
 function panel(){if(!me)return login();const[role,ty]=PIC[me],adm=role=='Admin',q=D.filter(b=>ty.includes(b.t)&&b.st=='Menunggu');
 const tabs=[['urus','📁 Pengurusan Tempahan ('+q.length+')']].concat(adm?[['stat','📊 Statistik'],['blok','⛔ Sekat Slot'],['notis','📢 Notis']]:[]);if(!tabs.some(t=>t[0]==ptab))ptab='urus';
-let h='<div class="row phd"><div><b>'+role+'</b><div class="mut">'+esc(me)+'</div></div><button type="button" class="btn r" data-a2="logout">Log keluar</button></div><div class="tabs">'+tabs.map(t=>'<button class="btn '+(t[0]==ptab?'':'s')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+let h='<div class="row" style="margin-bottom:12px"><div><b>'+role+'</b><div class="mut">'+esc(me)+'</div></div><a class="btn r" href="https://admin-ibs-upm.github.io/smart-tempah-ibs/?v=99" onclick="try{sessionStorage.clear()}catch(e){}try{localStorage.clear()}catch(e){}">Log keluar</a></div><div class="tabs">'+tabs.map(t=>'<button class="btn '+(t[0]==ptab?'':'s')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
 if(ptab=='urus')h+=urus(ty);
 if(ptab=='stat')h+=statTab();
 if(ptab=='blok')h+='<div class="card"><h2>⛔ Sekat slot</h2><div class="g2" style="gap:10px"><div><label>Bilik</label><select id="br"><option value="">Pilih</option>'+opts(Object.keys(ROOMS))+'</select></div><div><label>Sebab</label><input id="bw"></div><div><label>Tarikh mula</label><input type="date" id="b1"></div><div><label>Tarikh tamat</label><input type="date" id="b2"></div></div><button class="btn w" data-a2="blk">Sekat slot</button>'+B.map((x,i)=>'<div class="item row"><span>'+esc(x.bilik)+' · '+fd(x.d1)+'–'+fd(x.d2)+' · '+esc(x.why)+'</span><button class="btn r" data-a2="ub" data-i="'+i+'">Buang</button></div>').join('')+'</div>';
@@ -547,9 +567,9 @@ if(k=='nopinda'){ed=null;pm=false;render();return}
 if(k=='chg'){ap=null;try{sessionStorage.removeItem('ap_ibs')}catch(_){}document.querySelectorAll('form[data-t]').forEach(f=>{['emel','nama','tel','jab'].forEach(n=>f.elements[n].value='');syncPd(f)});return}
 if(k=='rst'){sf={d1:'',d2:'',t:'',m:'',y:'',show:false,k:''};pg={};render(true);return}
 if(k=='login'){const em=$('#le').value.trim().toLowerCase();if(!PIC[em]){$('#lm').innerHTML='<div class="msg">Emel tidak berdaftar.</div>';return}me=em;try{sessionStorage.setItem('pic_ibs',em)}catch(_){}render()}
+if(k=='out'){const em=me;me=null;try{google.accounts.id.disableAutoSelect()}catch(e){}try{if(em)google.accounts.id.revoke(em,()=>{})}catch(e){}try{sessionStorage.clear()}catch(_){}try{localStorage.removeItem('pic_ibs')}catch(_){}location.href=location.pathname+'?v='+Date.now()}
 if(k=='blk'){const r=$('#br').value,a=$('#b1').value,b=$('#b2').value,w=$('#bw').value.trim();if(!r||!a||!b||b<a||!w)return alert('Lengkapkan bilik, tarikh (tamat ≥ mula) dan sebab.');B.push({bilik:r,d1:a,d2:b,why:w});saveMeta();render(true)}
-if(k=='logout'){me=null;ptab='urus';try{sessionStorage.removeItem('idt_ibs');sessionStorage.removeItem('pic_ibs')}catch(_){}try{google.accounts.id.disableAutoSelect()}catch(_){}render();scrollTo(0,0);return}
-                                      if(k=='ub'){B.splice(i,1);saveMeta();render(true)}
+if(k=='ub'){B.splice(i,1);saveMeta();render(true)}
 if(k=='ann'){const v=$('#an').value.trim();if(v){A.push(v);saveMeta();render(true)}}
 if(k=='en'){pkAsk({t:'Edit notis',l:'Teks notis',v:A[i],multi:1,req:1,ok:v=>{A[i]=v;saveMeta();render(true)}});return}
 if(k=='rm'){A.splice(i,1);saveMeta();render(true)}});
@@ -565,8 +585,7 @@ if(t.id=='ft'){pf={t:t.value,q:($('#fq')||{}).value||''};pg={};render(true);retu
 if(t.id=='wkc'){wk.c=t.value;return}if(t.id=='wkd'){wk.d=t.value;return}
 if(t.name=='rok'){$('#rjw').classList.toggle('hide',t.value!='Tidak');return}if(t.id=='pm'){pm=t.checked;const fs=$('#ff');if(fs)fs.disabled=!pm;return}if(t.id=='cfr'){cf.r=t.value;pg={};render(true)}if(t.id=='cft'){cf.t=t.value;pg={};render(true)}
 if(['rd1','rd2','rt','rm','ry'].includes(t.id)){sf={d1:$('#rd1').value,d2:$('#rd2').value,t:$('#rt').value,m:$('#rm').value,y:$('#ry').value,show:sf.show,k:''};pg={};render(true)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a2="logout"]');if(!b)return;e.preventDefault();e.stopPropagation();me=null;ptab='urus';ut='tunggu';try{sessionStorage.removeItem('idt_ibs');sessionStorage.removeItem('pic_ibs')}catch(_){}try{google.accounts.id.disableAutoSelect()}catch(_){}view='home';render();scrollTo(0,0)},true);
-  window.ROOMS=ROOMS;window.BUILT=BUILT;
+window.ROOMS=ROOMS;window.BUILT=BUILT;
 render();load();
 })();
 </script></body></html>
