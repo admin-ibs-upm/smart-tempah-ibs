@@ -70,6 +70,8 @@ details.mn{position:relative}details.mn summary{list-style:none;cursor:pointer;w
 /* ===== Kad tempahan dengan lencana tarikh (Utama, Semak, dll.) ===== */
 .item.cdt{display:flex;gap:12px;align-items:flex-start}.item.cdt .pr-d{flex:0 0 58px}.item.cdt .cdm{flex:1;min-width:0}
 /* ===== Tetingkap dialog / Sahkan Pulang ===== */
+.zmb{max-width:640px}.zmb textarea{height:min(340px,45vh);resize:vertical;font-size:13px;line-height:1.5}.zmb .msg{overflow-wrap:anywhere}
+.zd summary{cursor:pointer;color:var(--ac);font-weight:700;padding:4px 0}.zt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;margin:4px 0 8px;max-height:300px;overflow:auto;font-size:12.5px}.zt a{color:var(--ac)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:grid;place-items:center;padding:14px}.mb{max-width:420px;width:100%;max-height:90vh;overflow:auto}
 </style></head><body>
 <div class="top"><div class="w bar"><div class="brand"><div class="logo">🎓</div><div><b>Smart Tempah IBS</b><small>Institut Biosains, UPM</small></div></div><div id="nav"></div><button id="gear" title="Tema warna">⚙️</button></div><div id="thm"></div></div>
@@ -138,6 +140,15 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const fd=d=>d?d.split('-').reverse().join('/'):'—',ft=t=>{if(!t)return'—';const p=String(t).split(':'),h=+p[0],m=(p[1]||'00').slice(0,2);return(h%12||12)+':'+m+(h>=12?' PM':' AM')};
 const TS=[];for(let h=8;h<=17;h++)['00','30'].forEach(m=>{if(h<17||m=='00')TS.push(String(h).padStart(2,'0')+':'+m)});
 const zoomOk=u=>{try{const x=new URL(u);return x.protocol=='https:'&&(x.hostname=='zoom.us'||x.hostname.endsWith('.zoom.us'))}catch(e){return false}};
+const zoomLink=t=>{const f=s=>(String(s).match(/https:\/\/[^\s<>"']+/g)||[]).map(u=>u.replace(/[.,;)\]]+$/,'')).filter(zoomOk),i=t.search(/Join Zoom Meeting/i);return(i>-1&&f(t.slice(i))[0])||f(t).find(u=>/\/(j|my|w|s)\//.test(new URL(u).pathname))||f(t)[0]||''};
+const linkify=t=>String(t).split(/(https:\/\/[^\s<>"']+)/).map((x,i)=>i%2?'<a href="'+esc(x)+'" target="_blank" rel="noopener">'+esc(x)+'</a>':esc(x)).join('');
+function zoomModal(b,lulus){const m=pkDlg('<h2 style="margin:0 0 4px">🎥 Butiran Zoom</h2><div class="mut">'+esc(b.nama)+' · '+fd(b.d1)+' · '+ft(b.m1)+' – '+ft(b.m2)+'</div><label for="zmt">Tampal jemputan Zoom penuh (atau pautan sahaja)</label><textarea id="zmt" maxlength="5000" placeholder="Topic: ...&#10;Time: ...&#10;&#10;Join Zoom Meeting&#10;https://zoom.us/j/...&#10;&#10;Meeting ID: ...&#10;Passcode: ..."></textarea><div id="zmi" class="msg ok hide"></div><div id="pkae"></div><div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn s" id="pkac">Batal</button><button type="button" class="btn" id="pkao">'+(lulus?'Lulus &amp; simpan':'Simpan')+'</button></div>');
+m.firstChild.classList.add('zmb');
+const q=m.querySelector('#zmt'),inf=m.querySelector('#zmi'),er=m.querySelector('#pkae');q.value=b.rj||b.url||'';
+const show=()=>{const u=zoomLink(q.value);inf.classList.toggle('hide',!u);inf.textContent=u?'Pautan untuk sertai: '+u:'';er.className='';er.textContent=''};q.oninput=show;show();q.focus();q.setSelectionRange(0,0);q.scrollTop=0;
+m.querySelector('#pkac').onclick=()=>m.remove();
+m.querySelector('#pkao').onclick=()=>{const t=q.value.replace(/\r/g,'').trim(),u=zoomLink(t);if(!u){er.className='msg';er.textContent='Tiada pautan Zoom dikesan. Pastikan teks mengandungi pautan https://...zoom.us/...';return}m.remove();b.url=u;b.rj=t==u?'':t;if(lulus)b.st='Diluluskan';sv(b,lulus?'Permohonan telah diluluskan dan butiran Zoom disimpan.':'Butiran Zoom telah disimpan.');render(true)}}
+function salin(t){const lama=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();alert(ok?'Butiran Zoom telah disalin.':'Gagal menyalin. Sila pilih teks dan salin secara manual.')};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Butiran Zoom telah disalin.'),lama);else lama()}
 const gs=()=>window.__run();
 const end=b=>new Date(b.d2+'T'+(b.m2||'23:59')+':00');
 const eff=b=>b.st=='Diluluskan'&&(b.t=='ict'?!!b.ret:end(b)<new Date())?'Selesai':b.st;
@@ -162,6 +173,7 @@ if(b.t=='ict'&&b.ret&&e2(b)<b.d2)x.push('🔓 Dipulangkan awal: baki tarikh sele
 if(b.t=='ict'&&b.ret&&b.rok)x.push('Keadaan alat: '+(b.rok=='Ya'?'✅ Baik':'⚠️ Tidak baik — '+esc(b.rj||'')));
 if(b.t=='food')x.push((b.mak||[]).map(esc).join(', ')+' · pax '+(b.pax||[]).join('/')+(b.menu?' · '+esc(b.menu):''));
 if(b.t=='video')x.push('Host: '+esc(b.host)+(b.coh?' · Co-host: '+esc(b.coh):'')+(b.url&&b.st=='Diluluskan'?' · <a href="'+esc(b.url)+'" target="_blank" rel="noopener">Pautan Zoom</a>':''));
+if(b.t=='video'&&b.rj&&b.st=='Diluluskan')x.push('<details class="zd"><summary>Butiran jemputan Zoom</summary><div class="zt">'+linkify(b.rj)+'</div><button type="button" class="btn s sm" data-a="salinzoom" data-id="'+b.id+'">📋 Salin butiran</button></details>');
 if(b.why)x.push('Sebab: '+esc(b.why));if(b.rate)x.push('⭐ '+b.rate+'/5 '+esc(b.rc||''));
 return x.map(s=>'<div class="mut">'+s+'</div>').join('')}
 function acts(b,mode){let a='';const e=eff(b),own=mode=='own',can=me&&PIC[me][1].includes(b.t);
@@ -173,7 +185,7 @@ if(b.st=='Menunggu')a+='<button class="btn k" data-a="lulus" data-id="'+b.id+'">
 if(b.st=='Diluluskan')a+='<button class="btn r" data-a="batal" data-id="'+b.id+'">Batal</button>';
 if(b.st=='Diluluskan'&&e=='Diluluskan'&&PIC[me][0]=='Admin')a+='<button class="btn s" data-a="pindaadm" data-id="'+b.id+'">✏️ Pinda (Admin)</button>';
 if(b.t=='ict'&&b.st=='Diluluskan'&&!b.ret)a+='<button class="btn s" data-a="ret" data-id="'+b.id+'">Sahkan pulang</button>';
-if(b.t=='video'&&b.st=='Diluluskan')a+='<button class="btn s" data-a="url" data-id="'+b.id+'">URL Zoom</button>'}
+if(b.t=='video'&&b.st=='Diluluskan')a+='<button class="btn s" data-a="url" data-id="'+b.id+'">Butiran Zoom</button>'}
 return a?'<div class="acts">'+a+'</div>':''}
 /* lencana tarikh (hari, bulan, tahun; s/d tarikh tamat jika berbilang hari) */
 const dbadge=b=>{const d=(b.d1||'').split('-'),x2=(b.d2||b.d1||'').split('-'),multi=b.d2&&b.d2!=b.d1;if(d.length<3)return'';return'<div class="pr-d"><b>'+(+d[2])+'</b><span>'+MN[+d[1]-1].slice(0,3)+'</span><span class="yr">'+d[0]+'</span>'+(multi?'<em>s/d '+(+x2[2])+'/'+(+x2[1])+(x2[0]!=d[0]?'/'+x2[0]:'')+'</em>':'')+'</div>'};
@@ -218,10 +230,11 @@ function act(a,id){const b=D.find(x=>x.id==id);if(!b)return;
 if(a=='cetak')return cetakKad(b);
 if(a=='pindaadm')return pindaAdm(b);
 if(a=='pinda'){if(b.st!='Menunggu')return alert('Hanya permohonan yang belum diluluskan boleh dipinda.');ed=id;view=b.t;pm=b.t=='food';pg={};render();scrollTo(0,0);return}
-if(a=='lulus'){if(b.t=='room'&&blk(b.bilik,b.d1,b.d2))return alert('Bilik disekat pada tarikh ini.');if(b.t=='room'&&D.find(x=>x!=b&&x.t=='room'&&x.st=='Diluluskan'&&x.bilik==b.bilik&&ov(x,b)))return alert('Bertindih dengan tempahan sedia ada.');b.st='Diluluskan';sv(b,'Permohonan telah diluluskan. Emel makluman dihantar kepada pemohon.');render(true);return}
+if(a=='lulus'){if(b.t=='video'){zoomModal(b,true);return}if(b.t=='room'&&blk(b.bilik,b.d1,b.d2))return alert('Bilik disekat pada tarikh ini.');if(b.t=='room'&&D.find(x=>x!=b&&x.t=='room'&&x.st=='Diluluskan'&&x.bilik==b.bilik&&ov(x,b)))return alert('Bertindih dengan tempahan sedia ada.');b.st='Diluluskan';sv(b,'Permohonan telah diluluskan. Emel makluman dihantar kepada pemohon.');render(true);return}
 if(a=='tolak'||a=='batal'){pkAsk({t:a=='tolak'?'Sebab penolakan':'Sebab pembatalan',l:'Nyatakan sebab',req:1,ok:r=>{b.st=a=='tolak'?'Ditolak':'Dibatalkan';b.why=r;sv(b,a=='tolak'?'Permohonan telah ditolak. Pemohon dimaklumkan melalui emel.':'Tempahan telah dibatalkan. Emel makluman dihantar.');render(true)}});return}
 if(a=='ret'){retModal(b);return}
-if(a=='url'){pkAsk({t:'URL Zoom rasmi',l:'Contoh: https:\/\/zoom.us\/j\/...',v:b.url||'',req:1,chk:u=>zoomOk(u)?'':'URL Zoom tidak sah. Gunakan pautan https:\/\/zoom.us\/...',ok:u=>{b.url=u;sv(b,'URL Zoom telah disimpan. Pemohon dimaklumkan melalui emel.');render(true)}});return}
+if(a=='url'){zoomModal(b);return}
+if(a=='salinzoom'){salin(b.rj||b.url||'');return}
 if(a=='rate'){pkRate(b);return}
 sv(b);render(true)}
 /* ===== PINDA TEMPAHAN DILULUSKAN (Admin sahaja; pelayan mengesahkan semula emel Admin melalui token Google) ===== */
@@ -264,11 +277,11 @@ r.push(['Tarikh',fd(b.d1)+(b.d2!=b.d1?' – '+fd(b.d2):'')],['Masa',ft(b.m1)+' �
 if(b.t=='ict'){r.push(['Alat ICT',Object.entries(b.ict||{}).map(([k,v])=>k+' ×'+v).join(', ')]);
 if(b.ret){r.push(['Tarikh dipulangkan',fd(String(b.ret).slice(0,10))],['Keadaan alat',b.rok=='Ya'?'Baik':'Tidak baik — '+(b.rj||'')])}}
 if(b.t=='food')r.push(['Hidangan',(b.mak||[]).join(', ')+' (pax '+(b.pax||[]).join('/')+')'],['Menu',b.menu||'-']);
-if(b.t=='video'){r.push(['Host / Co-host',(b.host||'-')+' / '+(b.coh||'-')]);if(b.url&&b.st=='Diluluskan')r.push(['Pautan Zoom',b.url])}
+if(b.t=='video'){r.push(['Host / Co-host',(b.host||'-')+' / '+(b.coh||'-')]);if(b.url&&b.st=='Diluluskan')r.push(['Pautan Zoom',b.url]);if(b.rj&&b.st=='Diluluskan')r.push(['Butiran jemputan',b.rj])}
 if(b.why)r.push(['Sebab',b.why]);
 if(b.rate)r.push(['Penilaian',b.rate+'/5'+(b.rc?' — '+b.rc:'')]);
 if(b.cr)r.push(['Tarikh permohonan',new Date(b.cr).toLocaleString('ms-MY')]);
-const doc='<!doctype html><html><head><meta charset="utf-8"><title>Tempahan '+esc(b.id)+'</title><style>body{font:13px/1.5 Segoe UI,Arial,sans-serif;color:#222;margin:24px}h1{font-size:19px;margin:0 0 2px}.m{color:#666;font-size:11px;margin-bottom:14px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:7px 10px;text-align:left;vertical-align:top}th{background:#eee;width:30%}@page{margin:14mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>'+esc(T[b.t].n)+' — '+esc(eff(b))+'</h1><div class="m">Smart Tempah IBS · Institut Biosains, UPM · ID: '+esc(b.id)+' · Dicetak: '+new Date().toLocaleString('ms-MY')+'</div><table>'+r.map(x=>'<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>').join('')+'</table></body></html>';
+const doc='<!doctype html><html><head><meta charset="utf-8"><title>Tempahan '+esc(b.id)+'</title><style>body{font:13px/1.5 Segoe UI,Arial,sans-serif;color:#222;margin:24px}h1{font-size:19px;margin:0 0 2px}.m{color:#666;font-size:11px;margin-bottom:14px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:7px 10px;text-align:left;vertical-align:top}th{background:#eee;width:30%}td{white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:14mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>'+esc(T[b.t].n)+' — '+esc(eff(b))+'</h1><div class="m">Smart Tempah IBS · Institut Biosains, UPM · ID: '+esc(b.id)+' · Dicetak: '+new Date().toLocaleString('ms-MY')+'</div><table>'+r.map(x=>'<tr><th>'+esc(x[0])+'</th><td>'+esc(x[1])+'</td></tr>').join('')+'</table></body></html>';
 const w=window.open('','_blank');if(!w)return alert('Pelayar menyekat tetingkap baharu. Sila benarkan pop-up untuk laman ini, kemudian tekan semula.');
 w.document.open();w.document.write(doc);w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch(e){}},500)}
 /* ===== Borang Sahkan Pulang (PIC ICT) ===== */
@@ -498,7 +511,7 @@ const MS=MN.map(x=>x.slice(0,3));
 function picRow(b){const e=eff(b),d=b.d1.split('-'),x2=b.d2.split('-'),multi=b.d2!=b.d1,sdTxt=+x2[2]+'/'+ +x2[1]+(x2[0]!=d[0]?'/'+x2[0]:'');let a='';
 if(b.st=='Menunggu')a='<button type="button" class="btn k sm" data-a="lulus" data-id="'+b.id+'">Lulus</button><button type="button" class="btn r sm" data-a="tolak" data-id="'+b.id+'">Tolak</button>';
 else if(b.t=='ict'&&b.st=='Diluluskan'&&!b.ret)a='<button type="button" class="btn sm" data-a="ret" data-id="'+b.id+'">Sahkan pulang</button>';
-else if(b.t=='video'&&b.st=='Diluluskan')a='<button type="button" class="btn s sm" data-a="url" data-id="'+b.id+'">'+(b.url?'Ubah URL Zoom':'Tambah URL Zoom')+'</button>';
+else if(b.t=='video'&&b.st=='Diluluskan')a='<button type="button" class="btn s sm" data-a="url" data-id="'+b.id+'">'+(b.url?'Ubah butiran Zoom':'Tambah butiran Zoom')+'</button>';
 const admX=me&&PIC[me]&&PIC[me][0]=='Admin'&&b.st=='Diluluskan'&&e=='Diluluskan';
 const menu='<details class="mn"><summary title="Lagi">⋯</summary><div class="mnl"><button type="button" data-a="cetak" data-id="'+b.id+'">🖨️ Cetak / PDF</button>'+(admX?'<button type="button" data-a="pindaadm" data-id="'+b.id+'">✏️ Pinda tempahan (Admin)</button>':'')+(b.st=='Diluluskan'?'<button type="button" class="d" data-a="batal" data-id="'+b.id+'">🚫 Batalkan tempahan</button>':'')+'</div></details>';
 return'<div class="pr"><div class="pr-d"><b>'+(+d[2])+'</b><span>'+MS[+d[1]-1]+'</span><span class="yr">'+d[0]+'</span>'+(multi?'<em>s/d '+sdTxt+'</em>':'')+'</div><div class="pr-m"><div class="pr-t">'+T[b.t].i+' '+esc(b.t=='food'?T[b.t].n:(b.bilik||T[b.t].n))+' '+chip(b)+'</div><div class="pr-s">'+ft(b.m1)+' – '+ft(b.m2)+' · '+esc(b.nama)+' · '+esc(b.jab)+'</div>'+(b.t=='food'&&b.bilik?'<div class="pr-s">'+esc(b.bilik)+'</div>':'')+'<div class="pr-p">'+esc(b.tujuan)+'</div>'+pkBadge(b)+'<div class="pr-x">'+extra(b)+'</div></div><div class="pr-a">'+a+menu+'</div></div>'}
